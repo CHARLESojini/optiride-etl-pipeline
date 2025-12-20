@@ -1,3 +1,10 @@
 storage:
   raw: /Users/mac/Documents/pyspark_class/data/raw
   processed: /Users/mac/Documents/pyspark_class/data/processed
+
+database:
+  user: your_username
+  dbname: your_dbname
+  host: localhost
+  port: 5432
+  password: your_password
