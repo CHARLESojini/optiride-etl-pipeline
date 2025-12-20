@@ -1,0 +1,3 @@
+storage:
+  raw: /Users/mac/Documents/pyspark_class/data/raw
+  processed: /Users/mac/Documents/pyspark_class/data/processed
