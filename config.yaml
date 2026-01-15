@@ -1,10 +1,10 @@
 storage:
-  raw: /Users/mac/Documents/pyspark_class/data/raw
-  processed: /Users/mac/Documents/pyspark_class/data/processed
+  raw: /Users/chimaojini/Documents/optiride_eetl/data/raw
+  processed: /Users/chimaojini/Documents/optiride_eetl/data/processed
 
 database:
-  user: your_username
-  dbname: your_dbname
+  user: chimaojini
+  dbname: optiride_db
   host: localhost
   port: 5432
-  password: your_password
+  password: Amaka2012

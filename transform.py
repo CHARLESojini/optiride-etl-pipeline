@@ -1,5 +1,5 @@
 from pyspark.sql import SparkSession
-from pyspark.sql.functions import col, to_timestamp, monotonically_increasing_id
+from pyspark.sql.functions import col, to_timestamp, monotonically_increasing_id, date_trunc
 from pyspark.sql import Row
 import json, os, yaml
 from logger import get_logger
@@ -64,12 +64,19 @@ def transform():
 
     timestamp_format = "yyyy-MM-dd'T'HH:mm:ss.SSSSSSXXX'Z'"
 
+    # FIX: Truncate bike timestamps to the hour to match weather timestamps
     df_fact_bikes = df_bikes.select(
         col('station_id'),
-        to_timestamp(col('timestamp'), timestamp_format).alias('timestamp'),
+        to_timestamp(col('timestamp'), timestamp_format).alias('original_timestamp'),
         col('free_bikes'),
         col('slots'),
         col('has_bikes')
+    ).withColumn('timestamp', date_trunc('hour', col('original_timestamp'))).select(
+        'station_id',
+        'timestamp',
+        'free_bikes',
+        'slots',
+        'has_bikes'
     )
 
     weather_timestamp_format = "yyyy-MM-dd'T'HH:mm"
@@ -98,6 +105,7 @@ def transform():
 
     )
 
+    # Join on hourly timestamps - should now match!
     df_fact = df_fact_bikes.join(
         df_dim_weather,
         on='timestamp',
@@ -105,6 +113,11 @@ def transform():
     ).select(
         'station_id', 'timestamp', 'free_bikes', 'slots', 'has_bikes', 'weather_id'
     )
+
+    # Log join success
+    null_weather_count = df_fact.filter(col('weather_id').isNull()).count()
+    logger.info(f"Fact table rows: {df_fact.count()}")
+    logger.info(f"Rows with NULL weather_id: {null_weather_count}")
 
     logger.info("Saving files as Parquets")
     df_dim_station.write.mode('overwrite').parquet(os.path.join(processed_dir, 'dim_station'))
