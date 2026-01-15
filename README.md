@@ -20,6 +20,10 @@ A data engineering pipeline that extracts NYC Citi Bike and weather data, transf
 
 ![Data Model](./images/data_model.png)
 
+### PostgreSQL Schema
+
+![Database Schema](./images/database_schema.png)
+
 ### Dimension Tables
 - **dim_station** - Bike station details (id, name, location, capacity)
 - **dim_weather** - Hourly weather conditions (temperature, precipitation, wind, humidity)
@@ -100,6 +104,13 @@ airflow standalone
 1. **Extract** - Fetches real-time data from Citi Bike and Open-Meteo APIs, saves as JSON
 2. **Transform** - Processes with PySpark, creates dimensional model, outputs Parquet files
 3. **Load** - Creates PostgreSQL schema and tables, loads data via JDBC
+
+## Airflow Orchestration
+
+The pipeline runs hourly via Apache Airflow, with automatic retries and dependency management.
+
+![Airflow Success](./images/airflow_success.png)
+
 
 ## Sample Queries
 
